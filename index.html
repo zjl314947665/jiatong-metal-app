@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>嘉通金属</title>
+<link rel="manifest" href="manifest.json">
+
+<meta name="theme-color" content="#263238">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+padding:15px;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+background:#f2f4f7;
+color:#333;
+}
+
+h1{
+text-align:center;
+color:#263238;
+font-size:24px;
+}
+
+.subtitle{
+text-align:center;
+color:#888;
+font-size:13px;
+margin-bottom:20px;
+}
+
+.card{
+background:white;
+border-radius:16px;
+padding:18px;
+margin-bottom:15px;
+box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+.title{
+font-size:16px;
+font-weight:bold;
+color:#1976d2;
+margin-bottom:15px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+}
+
+label{
+font-size:12px;
+color:#777;
+}
+
+input{
+width:100%;
+padding:12px 5px;
+font-size:18px;
+border-radius:10px;
+border:1px solid #ddd;
+margin-top:5px;
+text-align:center;
+}
+
+.result{
+margin-top:15px;
+background:#263238;
+color:white;
+padding:15px;
+border-radius:12px;
+display:flex;
+justify-content:space-between;
+}
+
+.number{
+font-size:20px;
+font-weight:bold;
+}
+
+.total{
+background:#1976d2;
+color:white;
+text-align:center;
+padding:20px;
+border-radius:16px;
+font-size:30px;
+font-weight:bold;
+}
+
+button{
+width:100%;
+margin-top:15px;
+padding:15px;
+border:none;
+border-radius:12px;
+background:#e53935;
+color:white;
+font-size:18px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>嘉通金属</h1>
+<div class="subtitle">
+不锈钢生产重量计算器
+</div>
+
+<div id="app"></div>
+
+<div class="total">
+今日完成<br>
+<span id="total">0.00 kg</span>
+</div>
+
+<button onclick="clearData()">
+清空数据
+</button>
+<script>
+
+const rows = [1,2,3];
+
+const app = document.getElementById("app");
+
+rows.forEach(i=>{
+
+app.innerHTML += `
+
+<div class="card">
+
+<div class="title">
+第 ${i} 行
+</div>
+
+<div class="grid">
+
+<div>
+<label>总重量 kg</label>
+<input 
+type="number"
+id="weight${i}"
+placeholder="0">
+</div>
+
+<div>
+<label>总支数</label>
+<input
+type="number"
+id="count${i}"
+placeholder="0">
+</div>
+
+<div>
+<label>已做支数</label>
+<input
+type="number"
+id="done${i}"
+placeholder="0">
+</div>
+
+</div>
+
+
+<div class="result">
+
+<div>
+单支重量<br>
+<span class="number" id="unit${i}">
+0.000 kg
+</span>
+</div>
+
+
+<div>
+已做重量<br>
+<span class="number" id="result${i}">
+0.00 kg
+</span>
+</div>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+
+// 获取输入框
+
+document.querySelectorAll("input")
+.forEach(input=>{
+
+input.addEventListener(
+"input",
+calculate
+);
+
+});
+
+
+// 自动计算
+
+function calculate(){
+
+let total = 0;
+
+
+for(let i=1;i<=3;i++){
+
+let weight =
+Number(document.getElementById("weight"+i).value)||0;
+
+
+let count =
+Number(document.getElementById("count"+i).value)||0;
+
+
+let done =
+Number(document.getElementById("done"+i).value)||0;
+
+
+
+let unit=0;
+let result=0;
+
+
+if(count>0){
+
+unit = weight/count;
+
+result = unit*done;
+
+}
+
+
+
+document.getElementById("unit"+i)
+.innerHTML =
+unit.toFixed(3)+" kg";
+
+
+document.getElementById("result"+i)
+.innerHTML =
+result.toFixed(2)+" kg";
+
+
+total += result;
+
+}
+
+
+//显示总重量
+
+document.getElementById("total")
+.innerHTML =
+total.toFixed(2)+" kg";
+
+
+//保存数据
+
+saveData();
+
+}
+
+
+
+//保存
+
+function saveData(){
+
+let data={};
+
+for(let i=1;i<=3;i++){
+
+data["weight"+i]=
+document.getElementById("weight"+i).value;
+
+data["count"+i]=
+document.getElementById("count"+i).value;
+
+data["done"+i]=
+document.getElementById("done"+i).value;
+
+}
+
+
+localStorage.setItem(
+"jiatong",
+JSON.stringify(data)
+);
+
+}
+
+
+
+//读取保存
+
+function loadData(){
+
+let data=
+JSON.parse(
+localStorage.getItem("jiatong")
+);
+
+
+if(!data)return;
+
+
+for(let key in data){
+
+document.getElementById(key).value=data[key];
+
+}
+
+calculate();
+
+}
+
+
+
+//清空
+
+function clearData(){
+
+if(confirm("确定清空全部数据？")){
+
+localStorage.clear();
+
+location.reload();
+
+}
+
+}
+
+
+
+loadData();
+
+
+</script>
+
+
+</body>
+</html>
